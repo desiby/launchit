@@ -1,0 +1,14 @@
+[Unit]
+Description=launchit control plane (API, scheduler, reconciler, event bus)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/launchit/server.env
+ExecStart=/usr/local/bin/launchit server
+Restart=always
+RestartSec=3
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

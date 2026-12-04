@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>launchit</title>
+<style>
+:root{
+  --bg:#0e1013;--panel:#15181d;--panel2:#1b1f26;--line:#262b34;--text:#e6e8eb;--muted:#8a929e;
+  --accent:#ff7a45;--ok:#3ecf8e;--warn:#f5b84b;--bad:#ff5d6c;--info:#6aa7ff;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit}
+header{display:flex;align-items:center;gap:18px;padding:12px 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.logo b{display:inline-block;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--accent),#ffb36b)}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;color:var(--muted);padding:7px 12px;border-radius:7px;cursor:pointer;font:inherit}
+nav button.on,nav button:hover{color:var(--text);background:var(--panel2)}
+.spacer{flex:1}
+select,input,textarea{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:7px 9px;font:inherit}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--accent);border-color:transparent}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px 11px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.btn:hover{border-color:#3a414d}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1a0d06;font-weight:600}
+.btn.danger{color:var(--bad)}
+main{padding:22px;max-width:1280px;margin:0 auto}
+h2{font-size:15px;margin:0 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.stat .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+.stat .v{font-size:26px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:18px;overflow:hidden}
+.card>.hd{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.card>.hd h2{margin:0}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel2)}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--panel2);border:1px solid var(--line)}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.s-running:before,.s-ready:before,.s-healthy:before,.s-succeeded:before{background:var(--ok)}
+.s-deploying:before,.s-starting:before,.s-pending:before,.s-draining:before,.s-restarting:before{background:var(--warn)}
+.s-degraded:before,.s-failed:before,.s-down:before,.s-exited:before,.s-unhealthy:before{background:var(--bad)}
+.s-awaiting-deploy:before,.s-stopped:before{background:var(--info)}
+.bar{height:6px;background:var(--panel2);border-radius:9px;overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--accent)}
+pre.logs{margin:0;padding:14px 16px;background:#0a0b0d;max-height:440px;overflow:auto;font:12px/1.5 var(--mono);color:#cfd5dc;white-space:pre-wrap;word-break:break-all}
+.ev{display:grid;grid-template-columns:90px 160px 1fr;gap:12px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.ev:last-child{border-bottom:0}
+.ev .t{color:var(--muted);font-family:var(--mono);font-size:12px}
+.ev .k{font-family:var(--mono);font-size:12px;color:var(--info)}
+.ev .k.bad{color:var(--bad)}.ev .k.ok{color:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;padding:16px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.login{max-width:420px;margin:12vh auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:28px}
+.login h1{margin:0 0 6px;font-size:22px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:9px;max-width:420px;box-shadow:0 8px 30px #0008}
+.toast.bad{border-color:var(--bad)}
+.back{cursor:pointer;color:var(--muted)}.back:hover{color:var(--text)}
+.empty{padding:28px 16px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const H = new URLSearchParams(location.hash.slice(1));
+if (H.get('token')) { localStorage.setItem('lit_token', H.get('token')); }
+if (H.get('project')) { localStorage.setItem('lit_project', H.get('project')); }
+if (location.hash) history.replaceState(null,'',location.pathname);
+const S = { token: localStorage.getItem('lit_token') || '', project: localStorage.getItem('lit_project') || 'default', view: H.get('view') || 'overview', app: H.get('app'), me: null, es: null };
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago = t => { if(!t) return '-'; const d=(Date.now()-new Date(t))/1000; if(d<60) return Math.floor(d)+'s ago'; if(d<3600) return Math.floor(d/60)+'m ago'; if(d<172800) return Math.floor(d/3600)+'h ago'; return Math.floor(d/86400)+'d ago'; };
+const bytes = n => { if(!n) return '0'; const u=['B','KiB','MiB','GiB']; let i=0; while(n>=1024&&i<3){n/=1024;i++} return n.toFixed(i?1:0)+u[i]; };
+const pill = s => `<span class="pill s-${esc(s)}">${esc(s||'-')}</span>`;
+
+async function api(method, path, body) {
+  const r = await fetch(path, { method, headers: { 'Authorization': 'Bearer '+S.token, ...(body?{'Content-Type':'application/json'}:{}) }, body: body?JSON.stringify(body):undefined });
+  if (r.status === 401) { logout(); throw new Error('unauthorized'); }
+  if (r.status === 204) return null;
+  const ct = r.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(data.error || data || r.statusText);
+  return data;
+}
+function toast(msg, bad) { const t=document.createElement('div'); t.className='toast'+(bad?' bad':''); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 4000); }
+async function act(fn, ok) { try { await fn(); if(ok) toast(ok); render(); } catch(e) { toast(e.message, true); } }
+function logout(){ localStorage.removeItem('lit_token'); S.token=''; render(); }
+const P = () => '/v1/projects/'+encodeURIComponent(S.project);
+
+function shell(inner) {
+  const tabs = [['overview','Overview'],['apps','Apps'],['nodes','Nodes'],['storage','Storage'],['templates','Templates'],['events','Events']];
+  return `<header><div class="logo"><b></b>launchit</div>
+    <nav>${tabs.map(([k,l])=>`<button class="${S.view===k?'on':''}" onclick="go('${k}')">${l}</button>`).join('')}</nav>
+    <div class="spacer"></div>
+    <select id="proj" onchange="S.project=this.value;localStorage.setItem('lit_project',this.value);render()"></select>
+    <span class="muted">${esc(S.me?.email||'')}</span><button class="btn" onclick="logout()">Sign out</button></header>
+    <main id="main">${inner}</main>`;
+}
+function go(v, app){ S.view=v; S.app=app||null; render(); }
+
+async function render() {
+  const root = $('#app');
+  if (!S.token) {
+    root.innerHTML = `<div class="login"><h1>launchit</h1><p class="muted">Paste an API token. The bootstrap admin token is in <span class="mono">&lt;data-dir&gt;/admin-token</span>.</p>
+      <input id="tok" placeholder="lit_…" style="width:100%;margin:10px 0" class="mono"><button class="btn primary" onclick="S.token=$('#tok').value.trim();localStorage.setItem('lit_token',S.token);render()">Sign in</button></div>`;
+    return;
+  }
+  try { S.me = S.me || await api('GET','/v1/me'); } catch(e) { return; }
+  root.innerHTML = shell('<div class="empty">Loading…</div>');
+  try {
+    const projects = await api('GET','/v1/projects');
+    if (!projects.find(p=>p.name===S.project) && projects.length) { S.project = projects[0].name; }
+    $('#proj').innerHTML = projects.map(p=>`<option ${p.name===S.project?'selected':''}>${esc(p.name)}</option>`).join('');
+    const view = { overview, apps, nodes, storage, templates: templatesView, events: eventsView, app: appView }[S.view] || overview;
+    $('#main').innerHTML = await view();
+    if (S.view === 'events') streamEvents();
+  } catch(e) { $('#main').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+async function overview() {
+  const [appsL, nodesL, evs] = await Promise.all([api('GET',P()+'/apps'), api('GET','/v1/nodes'), api('GET','/v1/events?project='+encodeURIComponent(S.project))]);
+  const running = appsL.reduce((n,a)=>n+a.running,0), desired = appsL.reduce((n,a)=>n+a.replicas,0);
+  const ready = nodesL.filter(n=>n.status==='ready').length;
+  const mem = nodesL.reduce((n,x)=>n+x.memory_mb,0), res = nodesL.reduce((n,x)=>n+x.reserved_memory_mb,0);
+  return `<div class="grid">
+    <div class="stat"><div class="k">Apps</div><div class="v">${appsL.length}</div></div>
+    <div class="stat"><div class="k">Containers ready</div><div class="v">${running}<span class="muted" style="font-size:16px"> / ${desired}</span></div></div>
+    <div class="stat"><div class="k">Nodes ready</div><div class="v">${ready}<span class="muted" style="font-size:16px"> / ${nodesL.length}</span></div></div>
+    <div class="stat"><div class="k">Memory reserved</div><div class="v">${mem?Math.round(res/mem*100):0}%</div><div class="bar" style="margin-top:8px"><i style="width:${mem?res/mem*100:0}%"></i></div></div>
+  </div>
+  ${appsTable(appsL)}
+  <div class="card"><div class="hd"><h2>Recent activity</h2></div>${evs.slice(0,12).map(evRow).join('') || '<div class="empty">No events yet</div>'}</div>`;
+}
+
+function appsTable(list) {
+  return `<div class="card"><div class="hd"><h2>Apps in ${esc(S.project)}</h2><div class="spacer"></div><button class="btn primary" onclick="go('apps')">New app</button></div>
+  ${list.length ? `<table><tr><th>Name</th><th>Status</th><th>Ready</th><th>Release</th><th>Image</th><th>Domains</th><th>Updated</th></tr>
+  ${list.map(a=>`<tr class="click" onclick="go('app','${esc(a.name)}')"><td><b>${esc(a.name)}</b>${a.parent_app_id?' <span class="pill">preview</span>':''}</td><td>${pill(a.status)}</td>
+    <td class="mono">${a.running}/${a.replicas}</td><td class="mono">v${a.release}</td><td class="mono muted">${esc(a.image)}</td>
+    <td>${a.domains.map(d=>`<a href="http://${esc(d)}" target="_blank" onclick="event.stopPropagation()">${esc(d)}</a>`).join(', ')}</td><td class="muted">${ago(a.updated_at)}</td></tr>`).join('')}</table>`
+  : '<div class="empty">No apps yet — create one or start from a template.</div>'}</div>`;
+}
+
+async function apps() {
+  const list = await api('GET',P()+'/apps');
+  return `<div class="card"><div class="hd"><h2>Create app</h2></div>
+    <div class="form">
+      <label>Name<input id="n_name" placeholder="web"></label>
+      <label>Image<input id="n_image" placeholder="nginx:alpine"></label>
+      <label>Port<input id="n_port" type="number" placeholder="80"></label>
+      <label>Replicas<input id="n_rep" type="number" value="1"></label>
+      <label>Memory MB<input id="n_mem" type="number" value="256"></label>
+      <label>Domain<input id="n_dom" placeholder="app.example.com"></label>
+      <label>Health path<input id="n_health" placeholder="/healthz"></label>
+      <label>&nbsp;<button class="btn primary" onclick="createApp()">Create &amp; deploy</button></label>
+    </div></div>${appsTable(list)}`;
+}
+function createApp() {
+  const v = id => $('#'+id).value.trim();
+  const body = { name: v('n_name'), image: v('n_image'), replicas: +v('n_rep')||1, memory_mb: +v('n_mem')||256 };
+  if (v('n_port')) body.port = +v('n_port');
+  if (v('n_dom')) body.domains = [v('n_dom')];
+  if (v('n_health')) body.health_path = v('n_health');
+  act(async()=>{ await api('POST',P()+'/apps',body); S.view='app'; S.app=body.name; }, 'Created '+body.name);
+}
+
+async function appView() {
+  const name = S.app, base = P()+'/apps/'+encodeURIComponent(name);
+  const [{app:a, containers}, rels] = await Promise.all([api('GET',base), api('GET',base+'/releases')]);
+  setTimeout(()=>{ loadLogs(false); loadMetrics(); }, 0);
+  return `<div class="row" style="margin-bottom:14px"><span class="back" onclick="go('apps')">← Apps</span></div>
+  <div class="card"><div class="hd"><h2 style="font-size:18px">${esc(a.project)}/${esc(a.name)}</h2>${pill(a.status)}<span class="mono muted">v${a.release}</span><div class="spacer"></div>
+    <input id="rep" type="number" min="0" value="${a.replicas}" style="width:70px"><button class="btn" onclick="act(()=>api('POST','${base}/scale',{replicas:+$('#rep').value}),'Scaling')">Scale</button>
+    <button class="btn" onclick="act(()=>api('POST','${base}/restart'),'Rolling restart started')">Restart</button>
+    <button class="btn" onclick="deployPrompt('${base}')">Deploy image…</button>
+    <button class="btn danger" onclick="if(confirm('Delete ${esc(a.name)}?'))act(async()=>{await api('DELETE','${base}');S.view='apps'},'Deleted')">Delete</button></div>
+    <table>
+      <tr><td class="muted">Image</td><td class="mono">${esc(a.image)}</td><td class="muted">Internal DNS</td><td class="mono">${esc(a.name)}.${esc(a.project)}.internal${a.port?':'+a.port:''}</td></tr>
+      <tr><td class="muted">Resources</td><td>${a.memory_mb} MB${a.cpu_millis?' · '+a.cpu_millis+'m CPU':''} · ${esc(a.strategy)}</td><td class="muted">Domains</td><td>${a.domains.map(esc).join(', ')||'-'}</td></tr>
+      <tr><td class="muted">Volumes</td><td>${a.volumes.map(v=>esc(v.volume)+' → '+esc(v.path)).join(', ')||'-'}</td><td class="muted">Git</td><td>${a.git_repo?esc(a.git_repo)+'@'+esc(a.git_branch)+(a.previews?' (previews)':''):'-'}</td></tr>
+      <tr><td class="muted">Env</td><td colspan="3" class="mono">${Object.keys(a.env).sort().map(esc).join('  ')||'-'}</td></tr>
+    </table></div>
+  <div class="card"><div class="hd"><h2>Containers</h2></div><table><tr><th>Slot</th><th>Release</th><th>Node</th><th>State</th><th>Health</th><th>IP</th><th>CPU</th><th>Memory</th><th>Restarts</th><th>Error</th></tr>
+    ${containers.map(c=>`<tr><td class="mono">${esc(a.name)}.${c.slot}</td><td class="mono">v${c.release}</td><td>${esc(c.node_name)}</td><td>${pill(c.desired_state==='removed'?'draining':c.actual_state)}</td><td>${c.health?pill(c.health):'-'}</td>
+      <td class="mono">${esc(c.ip)||'-'}</td><td class="mono">${c.cpu_percent.toFixed(1)}%</td><td class="mono">${bytes(c.mem_bytes)}</td><td class="mono">${c.restart_count}</td><td class="muted" style="white-space:normal;max-width:300px">${esc(c.error)}</td></tr>`).join('') || '<tr><td colspan="10" class="empty">No containers</td></tr>'}</table></div>
+  <div class="card"><div class="hd"><h2>Resource history</h2><div class="spacer"></div>
+    <select id="mrange" onchange="loadMetrics()"><option value="1h">1 hour</option><option value="6h" selected>6 hours</option><option value="24h">24 hours</option><option value="7d">7 days</option></select></div>
+    <div id="metrics" class="row" style="padding:14px 16px;gap:28px"><span class="muted">Loading…</span></div></div>
+  <div class="card"><div class="hd"><h2>Logs</h2><div class="spacer"></div>
+    <select id="lrange"><option value="">Live</option><option value="15m">Last 15 min</option><option value="1h">Last hour</option><option value="6h">Last 6 hours</option><option value="24h">Last 24 hours</option><option value="3d">Last 3 days</option></select>
+    <input id="lgrep" placeholder="search stored logs" style="width:180px" onkeydown="if(event.key==='Enter')loadLogs(false)">
+    <button class="btn" onclick="loadLogs(false)">Show</button><button class="btn" id="followBtn" onclick="loadLogs(true)">Follow live</button></div><pre class="logs" id="logs">…</pre></div>
+  <div class="card"><div class="hd"><h2>Releases</h2></div><table><tr><th>Version</th><th>Image</th><th>Description</th><th>Created</th><th></th></tr>
+    ${rels.map(r=>`<tr><td class="mono">v${r.version}${r.version===a.release?' <span class="pill s-running">current</span>':''}</td><td class="mono muted">${esc(r.image)}</td><td>${esc(r.description)}</td><td class="muted">${ago(r.created_at)}</td>
+      <td>${r.version!==a.release?`<button class="btn" onclick="act(()=>api('POST','${base}/rollback',{version:${r.version}}),'Rolling back to v${r.version}')">Roll back</button>`:''}</td></tr>`).join('')}</table></div>`;
+}
+function deployPrompt(base){ const img=prompt('Image to deploy (e.g. nginx:1.27-alpine)'); if(img) act(()=>api('POST',base+'/deploy',{image:img}),'Deploying '+img); }
+function spark(vals, fmt, label) {
+  const w=320, h=56, n=vals.length; if(!n) return `<div><div class="muted">${label}</div><div class="muted" style="font-size:12px">no samples yet</div></div>`;
+  const mx=Math.max(...vals)||1, pts=vals.map((v,i)=>`${(n===1?w/2:i/(n-1)*w).toFixed(1)},${(h-2-(v/mx)*(h-6)).toFixed(1)}`).join(' ');
+  return `<div><div class="row" style="justify-content:space-between"><span class="muted">${label}</span><span class="mono">now ${fmt(vals[n-1])} · max ${fmt(mx)}</span></div>
+    <svg width="${w}" height="${h}" style="display:block;margin-top:6px"><polyline fill="none" stroke="var(--accent)" stroke-width="1.6" points="${pts}"/>
+    <line x1="0" y1="${h-1}" x2="${w}" y2="${h-1}" stroke="var(--line)"/></svg></div>`;
+}
+async function loadMetrics() {
+  const el=$('#metrics'); if(!el) return;
+  try {
+    const r = await api('GET', P()+'/apps/'+encodeURIComponent(S.app)+'/metrics?since='+$('#mrange').value);
+    const p = r.points;
+    el.innerHTML = spark(p.map(x=>x.cpu_percent), v=>v.toFixed(1)+'%', 'CPU') + spark(p.map(x=>x.mem_bytes), bytes, 'Memory') + spark(p.map(x=>x.running), v=>v.toFixed(1), 'Running replicas');
+  } catch(e) { el.innerHTML = `<span class="muted">${esc(e.message)}</span>`; }
+}
+let logAbort;
+async function loadLogs(follow) {
+  if (logAbort) logAbort.abort(); logAbort = new AbortController();
+  const el = $('#logs'); if (!el) return; el.textContent = '';
+  const range = follow ? '' : ($('#lrange')?.value||''), grep = follow ? '' : ($('#lgrep')?.value||'').trim();
+  let q = 'follow='+follow;
+  if (range || grep) q += '&tail=all&since='+encodeURIComponent(range||'1h')+'&grep='+encodeURIComponent(grep); else q += '&tail=200';
+  const r = await fetch(P()+'/apps/'+encodeURIComponent(S.app)+'/logs?'+q, { headers:{Authorization:'Bearer '+S.token}, signal: logAbort.signal }).catch(()=>null);
+  if (!r) return;
+  const rd = r.body.getReader(), dec = new TextDecoder();
+  for (;;) { const {done, value} = await rd.read().catch(()=>({done:true})); if (done) break;
+    el.textContent += dec.decode(value, {stream:true}); if (el.textContent.length > 200000) el.textContent = el.textContent.slice(-150000); el.scrollTop = el.scrollHeight; }
+}
+
+async function nodes() {
+  const list = await api('GET','/v1/nodes');
+  return `<div class="card"><div class="hd"><h2>Nodes</h2><div class="spacer"></div><span class="muted">Add a node: <span class="mono">launchit agent --server … --join-token …</span> (see <span class="mono">launchit cluster</span>)</span></div>
+  <table><tr><th>Node</th><th>Status</th><th>Address</th><th>CPUs</th><th>Memory reserved</th><th>Containers</th><th>Labels</th><th>Version</th><th>Heartbeat</th>${S.me.is_admin?'<th></th>':''}</tr>
+  ${list.map(n=>`<tr><td><b>${esc(n.name)}</b></td><td>${pill(n.status)}</td><td class="mono">${esc(n.address)}</td><td>${n.cpus}</td>
+    <td><div class="row"><div class="bar"><i style="width:${n.memory_mb?n.reserved_memory_mb/n.memory_mb*100:0}%"></i></div><span class="mono muted">${n.reserved_memory_mb}/${n.memory_mb} MB</span></div></td>
+    <td class="mono">${n.containers}</td><td class="mono muted">${Object.entries(n.labels).map(([k,v])=>esc(k+'='+v)).join(' ')}</td><td class="mono">${esc(n.version)}</td><td class="muted">${ago(n.last_heartbeat)}</td>
+    ${S.me.is_admin?`<td>${n.status==='draining'?`<button class="btn" onclick="act(()=>api('POST','/v1/nodes/${esc(n.name)}/activate'),'Activated')">Activate</button>`:`<button class="btn" onclick="act(()=>api('POST','/v1/nodes/${esc(n.name)}/drain'),'Draining')">Drain</button>`}</td>`:''}</tr>`).join('')}</table></div>`;
+}
+
+async function storage() {
+  const vols = await api('GET',P()+'/volumes');
+  const snaps = await Promise.all(vols.map(v=>api('GET',P()+'/volumes/'+v.name+'/snapshots')));
+  return vols.map((v,i)=>`<div class="card"><div class="hd"><h2>${esc(v.name)}</h2><span class="pill">${esc(v.driver)}</span><span class="mono muted">${esc(v.docker_name)}</span><div class="spacer"></div>
+    <button class="btn" onclick="act(()=>api('POST','${P()}/volumes/${esc(v.name)}/snapshots?wait=true',{note:prompt('Snapshot note')||''}),'Snapshot created')">Snapshot now</button></div>
+    <table><tr><th>Snapshot</th><th>Status</th><th>Size</th><th>From</th><th>Note</th><th>Created</th><th></th></tr>
+    ${snaps[i].map(s=>`<tr><td class="mono">${esc(s.id)}</td><td>${pill(s.status==='ready'?'ready':s.status)}</td><td class="mono">${bytes(s.size_bytes)}</td><td class="mono muted">${esc(s.docker_name)}</td><td>${esc(s.note)}</td><td class="muted">${ago(s.created_at)}</td>
+      <td>${s.status==='ready'?`<button class="btn" onclick="if(confirm('Restore ${esc(v.name)} from ${esc(s.id)}? Apps using it will be redeployed.'))act(()=>api('POST','${P()}/volumes/${esc(v.name)}/snapshots/${esc(s.id)}/restore'),'Restored')">Restore</button>`:''}</td></tr>`).join('') || '<tr><td colspan="7" class="empty">No snapshots</td></tr>'}</table></div>`).join('')
+    || '<div class="card"><div class="empty">No volumes in this project. Mount one with <span class="mono">--volume data:/data</span>.</div></div>';
+}
+
+async function templatesView() {
+  const ts = await api('GET','/v1/templates');
+  return `<div class="card"><div class="hd"><h2>One-click databases &amp; templates</h2></div><table><tr><th>Template</th><th>Category</th><th>Image</th><th>Port</th><th>Persistent</th><th>Description</th><th></th></tr>
+    ${ts.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.category)}</td><td class="mono muted">${esc(t.image)}</td><td class="mono">${t.port}</td><td>${t.data_path?'yes':''}</td><td>${esc(t.description)}</td>
+    <td><button class="btn primary" onclick="fromTemplate('${esc(t.name)}')">Create</button></td></tr>`).join('')}</table></div>`;
+}
+function fromTemplate(t){ const name=prompt('Name for the new '+t+' app', t); if(!name) return;
+  act(async()=>{ const r=await api('POST',P()+'/templates/'+t,{name}); alert('Created '+name+'\n\nInternal host: '+r.internal_host+'\nConnection URL: '+r.connection_url); S.view='app'; S.app=name; }); }
+
+function evRow(e){ const cls = /failed|left|unschedulable/.test(e.kind)?'bad':/finished|joined|succeeded|created/.test(e.kind)?'ok':'';
+  return `<div class="ev"><span class="t">${new Date(e.at).toLocaleTimeString()}</span><span class="k ${cls}">${esc(e.kind)}</span><span>${esc(e.message)}</span></div>`; }
+async function eventsView() {
+  const evs = await api('GET','/v1/events?project='+encodeURIComponent(S.project));
+  return `<div class="card"><div class="hd"><h2>Events</h2><span class="pill s-running">live</span></div><div id="evs">${evs.map(evRow).join('')||'<div class="empty">No events yet</div>'}</div></div>`;
+}
+function streamEvents(){
+  if (S.es) S.es.close();
+  S.es = new EventSource('/v1/events/stream?token='+encodeURIComponent(S.token));
+  S.es.onmessage = m => { const el=$('#evs'); if(!el||S.view!=='events'){S.es.close();return;} const e=JSON.parse(m.data); el.insertAdjacentHTML('afterbegin', evRow(e)); };
+}
+setInterval(()=>{ if(S.token && ['overview','nodes'].includes(S.view) && !document.hidden) render(); }, 10000);
+render();
+</script>
+</body>
+</html>

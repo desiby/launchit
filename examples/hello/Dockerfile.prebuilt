@@ -1,0 +1,5 @@
+# Offline variant: build the binary first (CGO_ENABLED=0 go build -o hello .)
+FROM scratch
+COPY hello /hello
+EXPOSE 8080
+ENTRYPOINT ["/hello"]

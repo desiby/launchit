@@ -1,0 +1,13 @@
+[Unit]
+Description=launchit built-in HTTP ingress (disable if you run Traefik)
+After=network-online.target
+
+[Service]
+EnvironmentFile=/etc/launchit/agent.env
+ExecStart=/usr/local/bin/launchit ingress --listen :80
+Restart=always
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,5 @@
+bin/
+dist/
+examples/hello/hello
+vendor.tar.gz
+scripts/vendor-deps.log

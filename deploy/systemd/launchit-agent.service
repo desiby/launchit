@@ -1,0 +1,13 @@
+[Unit]
+Description=launchit node agent
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+EnvironmentFile=/etc/launchit/agent.env
+ExecStart=/usr/local/bin/launchit agent
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

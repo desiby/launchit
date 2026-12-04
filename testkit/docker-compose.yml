@@ -1,0 +1,120 @@
+# launchit local test kit: a 3-node cluster inside Docker Desktop.
+# Each "node" is a privileged Docker-in-Docker container running its own
+# dockerd plus the launchit agent, so nodes are isolated like real hosts and
+# talk to each other over a real WireGuard mesh. Run ./run-tests.sh rather
+# than using this file directly.
+name: launchit-testkit
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: launchit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./run-tests.sh}
+      POSTGRES_DB: launchit
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "launchit"]
+      interval: 2s
+      retries: 30
+
+  seaweed:
+    image: chrislusf/seaweedfs:latest
+    command: ["server", "-dir=/data", "-filer", "-s3", "-ip=seaweed", "-master.volumeSizeLimitMB=64", "-volume.max=30"]
+
+  # Let's Encrypt's test CA and its DNS helper: every name resolves to the
+  # ingress, so Pebble performs real HTTP-01 validation against launchit.
+  challtestsrv:
+    image: ghcr.io/letsencrypt/pebble-challtestsrv:latest
+    command: ["-defaultIPv6", "", "-defaultIPv4", "172.29.250.100"]
+
+  pebble:
+    image: ghcr.io/letsencrypt/pebble:latest
+    command: ["-config", "/kit/pebble-config.json", "-dnsserver", "challtestsrv:8053"]
+    environment:
+      PEBBLE_VA_NOSLEEP: "1"
+      PEBBLE_WFE_NONCEREJECT: "0"
+    volumes:
+      - ./pebble-config.json:/kit/pebble-config.json:ro
+    depends_on: [challtestsrv]
+
+  server:
+    image: alpine:3.20
+    restart: on-failure
+    depends_on:
+      postgres: { condition: service_healthy }
+      seaweed: { condition: service_started }
+    command: ["/usr/local/bin/launchit", "server", "--no-docker", "--data-dir", "/data"]
+    environment:
+      LAUNCHIT_DB: postgres://launchit:${POSTGRES_PASSWORD}@postgres:5432/launchit?sslmode=disable
+      LAUNCHIT_JOIN_TOKEN: ${JOIN_TOKEN}
+      LAUNCHIT_PUBLIC_URL: http://localhost:8080
+      # volume snapshots go to SeaweedFS's S3 gateway
+      LAUNCHIT_SNAPSHOT_STORE: s3://launchit-snapshots/kit?endpoint=http://seaweed:8333&region=us-east-1
+      AWS_ACCESS_KEY_ID: launchit
+      AWS_SECRET_ACCESS_KEY: launchit-secret
+    ports: ["8080:8080"]
+    volumes:
+      - ./launchit:/usr/local/bin/launchit:ro
+      - server-data:/data
+
+  node1: &node
+    image: docker:dind
+    privileged: true
+    hostname: node1
+    depends_on: [server, seaweed]
+    entrypoint: ["/bin/sh", "/kit/node-entrypoint.sh"]
+    environment: &nodeenv
+      NODE_NAME: node1
+      LAUNCHIT_SERVER: http://server:8080
+      LAUNCHIT_JOIN_TOKEN: ${JOIN_TOKEN}
+      SEAWEED_FILER: seaweed:8888
+    volumes:
+      - ./launchit:/usr/local/bin/launchit:ro
+      - ./node-entrypoint.sh:/kit/node-entrypoint.sh:ro
+      - node1-docker:/var/lib/docker
+
+  node2:
+    <<: *node
+    hostname: node2
+    environment: { <<: *nodeenv, NODE_NAME: node2 }
+    volumes:
+      - ./launchit:/usr/local/bin/launchit:ro
+      - ./node-entrypoint.sh:/kit/node-entrypoint.sh:ro
+      - node2-docker:/var/lib/docker
+
+  node3:
+    <<: *node
+    hostname: node3
+    environment: { <<: *nodeenv, NODE_NAME: node3 }
+    volumes:
+      - ./launchit:/usr/local/bin/launchit:ro
+      - ./node-entrypoint.sh:/kit/node-entrypoint.sh:ro
+      - node3-docker:/var/lib/docker
+
+  ingress:
+    image: alpine:3.20
+    depends_on: [server, pebble]
+    command: ["/usr/local/bin/launchit", "ingress", "--listen", ":80", "--tls-listen", ":443",
+              "--acme-email", "ops@launchit.test", "--acme-directory", "https://pebble:14000/dir", "--acme-ca", "/kit/pebble-ca.pem"]
+    environment:
+      LAUNCHIT_SERVER: http://server:8080
+      LAUNCHIT_JOIN_TOKEN: ${JOIN_TOKEN}
+    ports: ["8000:80", "8443:443"]
+    volumes:
+      - ./launchit:/usr/local/bin/launchit:ro
+      - ./:/kit:ro
+    networks:
+      default:
+        ipv4_address: 172.29.250.100
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.250.0/24
+
+volumes:
+  server-data: {}
+  node1-docker: {}
+  node2-docker: {}
+  node3-docker: {}

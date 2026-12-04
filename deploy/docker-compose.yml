@@ -1,0 +1,30 @@
+# Control plane via Docker Compose. Nodes still run `launchit agent` on the
+# host (it needs the Docker socket, the container network and port 53 on it).
+#   LAUNCHIT_BINARY_DIR=../bin docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: launchit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: launchit
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "launchit"]
+      interval: 3s
+  server:
+    image: alpine:3.20
+    restart: always
+    depends_on: { postgres: { condition: service_healthy } }
+    command: ["/opt/launchit/launchit", "server"]
+    environment:
+      LAUNCHIT_DB: postgres://launchit:${POSTGRES_PASSWORD:-change-me}@postgres:5432/launchit?sslmode=disable
+      LAUNCHIT_DATA_DIR: /data
+      LAUNCHIT_PUBLIC_URL: ${LAUNCHIT_PUBLIC_URL:-http://localhost:8080}
+    ports: ["8080:8080", "4222:4222"]
+    volumes:
+      - ${LAUNCHIT_BINARY_DIR:-../bin}:/opt/launchit:ro
+      - serverdata:/data
+      - /var/run/docker.sock:/var/run/docker.sock   # image builds
+volumes: { pgdata: {}, serverdata: {} }

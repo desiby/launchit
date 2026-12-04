@@ -1,0 +1,16 @@
+# Traefik static config for launchit: ACME TLS for every app domain.
+# Start the control plane with --acme-resolver le, then run Traefik on each
+# ingress node (and stop launchit-ingress there).
+entryPoints:
+  web: { address: ":80" }
+  websecure: { address: ":443" }
+certificatesResolvers:
+  le:
+    acme:
+      email: ops@example.com
+      storage: /letsencrypt/acme.json
+      httpChallenge: { entryPoint: web }
+providers:
+  http:
+    endpoint: "http://CONTROL_PLANE:8080/v1/traefik?token=JOIN_TOKEN"
+    pollInterval: "3s"
