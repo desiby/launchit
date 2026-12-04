@@ -1,0 +1,22 @@
+name: agentdesk
+on:
+  push:
+    paths: ["apps/agentdesk/**", ".github/workflows/agentdesk.yml"]
+  pull_request:
+    paths: ["apps/agentdesk/**", ".github/workflows/agentdesk.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/agentdesk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/agentdesk/go.mod
+          cache-dependency-path: apps/agentdesk/go.sum
+      - run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test ./...
+      - run: docker build -t agentdesk:ci .

@@ -83,6 +83,10 @@ the status of each roadmap phase.
 
 Run `launchit help`. Most commands take `-p PROJECT`.
 
+## Apps hosted here
+
+* [apps/agentdesk](apps/agentdesk): AI workspace for football agents (players, transfer-window copilot, deal room, compliance autopilot). Its own Go module; deploy with `launchit deploy agentdesk --dir apps/agentdesk`.
+
 ## Development
 
 ```sh

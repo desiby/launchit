@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agentdesk</title>
+<style>
+:root{--bg:#0d1117;--panel:#151a21;--panel2:#1c222b;--line:#272e38;--text:#e7eaee;--muted:#8b94a1;
+--accent:#3ecf8e;--warn:#f5b84b;--bad:#ff5d6c;--info:#6aa7ff;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{font-weight:700;display:flex;align-items:center;gap:8px}
+.logo b{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,var(--accent) 20%)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--muted);padding:7px 11px;border-radius:7px;cursor:pointer;font:inherit}
+nav button.on,nav button:hover{color:var(--text);background:var(--panel2)}
+nav .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;text-align:center}
+.spacer{flex:1}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:3px 9px}
+.pill.on{color:var(--accent);border-color:var(--accent)}
+main{padding:20px;max-width:1300px;margin:0 auto}
+h2{font-size:15px;margin:0;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.stat .v{font-size:24px;font-weight:650;margin-top:2px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:3fr 2fr;gap:16px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:16px;overflow:hidden}
+.card>.hd{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.card>.bd{padding:12px 14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.muted{color:var(--muted)}.small{font-size:12px}
+.btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:5px 10px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.btn:hover{border-color:#3b4350}.btn.primary{background:var(--accent);border-color:var(--accent);color:#06210f;font-weight:600}
+.btn.link{background:none;border:0;color:var(--info);padding:0 4px}
+.btn:disabled{opacity:.5;cursor:wait}
+.lvl{display:inline-block;font-size:11px;font-weight:600;text-transform:uppercase;padding:1px 7px;border-radius:9px;white-space:nowrap}
+.lvl.critical{background:#ff5d6c22;color:var(--bad)}.lvl.warn{background:#f5b84b22;color:var(--warn)}.lvl.info{background:#6aa7ff22;color:var(--info)}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:var(--panel2);color:var(--muted);margin:1px 3px 1px 0}
+.tag.best{background:#3ecf8e22;color:var(--accent)}
+pre.out{white-space:pre-wrap;font:13px/1.5 system-ui,sans-serif;margin:0;background:var(--panel2);padding:12px;border-radius:8px}
+textarea,input,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:7px;padding:6px 8px;font:inherit;width:100%}
+textarea{min-height:90px}
+.stage{display:flex;gap:4px;flex-wrap:wrap}
+.stage span{font-size:11px;padding:2px 8px;border-radius:9px;background:var(--panel2);color:var(--muted)}
+.stage span.on{background:var(--accent);color:#06210f;font-weight:600}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:0;width:min(560px,94vw)}
+dialog::backdrop{background:#0008}
+dialog form{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+dialog label.wide{grid-column:1/-1}
+dialog .act{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.soon{border:1px dashed var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+.soon b{display:block;margin-bottom:4px}
+svg.spark{vertical-align:middle}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--panel2);border:1px solid var(--line);padding:10px 14px;border-radius:8px;display:none;max-width:420px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b></b>agentdesk</div>
+  <nav id="nav"></nav>
+  <div class="spacer"></div>
+  <span id="aipill" class="pill">AI off</span>
+</header>
+<main id="main"></main>
+<dialog id="dlg"><form id="dlgform" method="dialog"></form></dialog>
+<div id="toast" class="toast"></div>
+<script>
+const TABS=[["today","Today"],["players","Players"],["clubs","Clubs & contacts"],["deals","Deal room"],["compliance","Compliance"],["settings","Settings"],["roadmap","Coming next"]];
+const POS=["GK","CB","FB","DM","CM","AM","W","ST"],STAGES=["prospect","talks","offer","agreed","signed","lost"];
+let D=null,tab=location.hash.slice(1)||"today",out={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>n?"€"+(n>=1e6?(n/1e6).toFixed(n%1e6?1:0)+"m":n>=1e3?Math.round(n/1e3)+"k":n):"–";
+const club=id=>(D.clubs.find(c=>c.id===id)||{}).name||"";
+const player=id=>D.players.find(p=>p.id===id)||{};
+const age=b=>{if(!b)return"";const d=new Date(b),n=new Date();let a=n.getFullYear()-d.getFullYear();if(n<new Date(n.getFullYear(),d.getMonth(),d.getDate()))a--;return a};
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4000)}
+async function api(method,path,body){const r=await fetch(path,{method,headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(r.status===204)return null;const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j}
+async function load(){D=await api("GET","/api/dashboard");render()}
+function render(){
+  const crit=D.alerts.filter(a=>a.level==="critical").length;
+  $("#nav").innerHTML=TABS.map(([k,l])=>`<button class="${k===tab?"on":""}" onclick="go('${k}')">${l}${k==="compliance"&&crit?`<span class="n">${crit}</span>`:""}</button>`).join("");
+  const p=$("#aipill");p.textContent=D.ai_enabled?"AI: "+D.ai_model:"AI off (templates)";p.className="pill"+(D.ai_enabled?" on":"");
+  $("#main").innerHTML=({today,players,clubs,deals,compliance,settings,roadmap})[tab]();
+}
+function go(t){tab=t;location.hash=t;render()}
+
+/* ---------- generic form dialog ---------- */
+function field(f,v){const val=v??"";const lbl=`<label class="${f.wide?"wide":""}">${esc(f.label)}`;
+  if(f.type==="select")return lbl+`<select name="${f.k}">${f.opts.map(o=>{const[ov,ol]=Array.isArray(o)?o:[o,o];return`<option value="${esc(ov)}" ${String(val)===String(ov)?"selected":""}>${esc(ol)}</option>`}).join("")}</select></label>`;
+  if(f.type==="textarea")return lbl+`<textarea name="${f.k}">${esc(Array.isArray(val)?val.join("\n"):val)}</textarea></label>`;
+  if(f.type==="check")return lbl+`<select name="${f.k}"><option value="false">No</option><option value="true" ${val?"selected":""}>Yes</option></select></label>`;
+  return lbl+`<input name="${f.k}" type="${f.type||"text"}" step="any" value="${esc(Array.isArray(val)?val.join(", "):val)}"></label>`}
+function form(title,fields,obj,onSave){
+  const f=$("#dlgform");f.innerHTML=`<h2 style="grid-column:1/-1">${esc(title)}</h2>`+fields.map(x=>field(x,obj[x.k])).join("")+
+   `<div class="act"><button class="btn" value="cancel" formnovalidate>Cancel</button><button class="btn primary" value="ok">Save</button></div>`;
+  const dlg=$("#dlg");dlg.returnValue="";dlg.showModal();
+  dlg.onclose=async()=>{if(dlg.returnValue!=="ok")return;const o={...obj};
+    for(const x of fields){let v=f.elements[x.k].value;
+      if(x.type==="number")v=v===""?0:Number(v);else if(x.type==="check")v=v==="true";
+      else if(x.list)v=v.split(x.type==="textarea"?/\n/:/,/).map(s=>s.trim()).filter(Boolean);o[x.k]=v}
+    try{await onSave(o);await load();toast("Saved")}catch(e){toast(e.message)}}}
+const clubOpts=()=>[["",""],...D.clubs.map(c=>[c.id,c.name])];
+const playerOpts=()=>D.players.map(p=>[p.id,p.name]);
+const F={
+ players:()=>[{k:"name",label:"Name",wide:1},{k:"position",label:"Position",type:"select",opts:POS},{k:"club_id",label:"Club",type:"select",opts:clubOpts()},
+  {k:"nationality",label:"Nationality"},{k:"birth_date",label:"Birth date",type:"date"},{k:"contract_until",label:"Contract until",type:"date"},
+  {k:"market_value_eur",label:"Market value (€)",type:"number"},{k:"annual_wage_eur",label:"Annual wage (€)",type:"number"},{k:"foot",label:"Foot",type:"select",opts:["right","left","both"]},
+  {k:"notes",label:"Notes",type:"textarea",wide:1}],
+ clubs:()=>[{k:"name",label:"Name",wide:1},{k:"league",label:"League"},{k:"country",label:"Country"},{k:"budget_tier",label:"Budget",type:"select",opts:["low","mid","high"]},
+  {k:"needs",label:"Needs (positions, comma separated)",list:1}],
+ contacts:()=>[{k:"name",label:"Name",wide:1},{k:"club_id",label:"Club",type:"select",opts:clubOpts()},{k:"role",label:"Role"},{k:"email",label:"Email"},{k:"phone",label:"Phone"},
+  {k:"warmth",label:"Warmth (1-5)",type:"number"},{k:"last_contact",label:"Last contact",type:"date"},{k:"notes",label:"Notes",type:"textarea",wide:1}],
+ signals:()=>[{k:"club_id",label:"Club",type:"select",opts:clubOpts()},{k:"kind",label:"Kind",type:"select",opts:["injury","coach_change","budget","need","departure"]},
+  {k:"position",label:"Position needed",type:"select",opts:["",...POS]},{k:"date",label:"Date",type:"date"},{k:"summary",label:"Summary",wide:1},{k:"source",label:"Source",wide:1}],
+ mandates:()=>[{k:"player_id",label:"Player",type:"select",opts:playerOpts()},{k:"exclusive",label:"Exclusive",type:"check"},{k:"start",label:"Start",type:"date"},{k:"end",label:"End",type:"date"},
+  {k:"lodged_at",label:"Uploaded to FIFA Agent Platform on",type:"date"},{k:"parental_consent",label:"Guardian consent (minors)",type:"check"},{k:"notes",label:"Notes",type:"textarea",wide:1}],
+ deals:()=>[{k:"player_id",label:"Player",type:"select",opts:playerOpts()},{k:"type",label:"Type",type:"select",opts:["transfer","loan","free","renewal"]},
+  {k:"stage",label:"Stage",type:"select",opts:STAGES},{k:"filed_at",label:"Declared to FIFA / association on",type:"date"},{k:"notes",label:"Notes",type:"textarea",wide:1}],
+ offers:()=>[{k:"club_id",label:"Club",type:"select",opts:clubOpts()},{k:"received_at",label:"Received",type:"date"},
+  {k:"transfer_fee_eur",label:"Transfer fee (€)",type:"number"},{k:"annual_wage_eur",label:"Annual wage (€)",type:"number"},{k:"years",label:"Years",type:"number"},
+  {k:"signing_bonus_eur",label:"Signing bonus (€)",type:"number"},{k:"loyalty_bonus_eur",label:"Loyalty bonus (€)",type:"number"},{k:"performance_bonus_eur",label:"Max performance bonus / season (€)",type:"number"},
+  {k:"release_clause_eur",label:"Release clause (€)",type:"number"},{k:"sell_on_pct",label:"Sell-on %",type:"number"},{k:"agent_fee_pct",label:"Agent fee %",type:"number"},
+  {k:"representing",label:"You represent",type:"select",opts:[["player","Player"],["engaging_club","Engaging club"],["dual","Dual (player + club)"],["releasing_club","Releasing club"]]},
+  {k:"clauses",label:"Other clauses (one per line)",type:"textarea",list:1,wide:1},{k:"notes",label:"Notes",type:"textarea",wide:1}],
+};
+function edit(kind,id){const list=D[kind]||[];const obj=id?list.find(x=>x.id===id):{};const names={players:"player",clubs:"club",contacts:"contact",signals:"club signal",mandates:"representation agreement",deals:"deal"};
+  form((id?"Edit ":"New ")+names[kind],F[kind](),{...obj},o=>api("POST","/api/"+kind,o))}
+async function del(kind,id){if(!confirm("Delete this item?"))return;try{await api("DELETE",`/api/${kind}/${id}`);await load()}catch(e){toast(e.message)}}
+function editOffer(dealId,oid){const dl=D.deals.find(d=>d.id===dealId);const o=oid?dl.offers.find(x=>x.id===oid):{years:3,representing:"player",agent_fee_pct:3};
+  form(oid?"Edit offer":"New offer",F.offers(),{...o},x=>api("POST",`/api/deals/${dealId}/offers`,x))}
+async function delOffer(dealId,oid){if(!confirm("Delete this offer?"))return;await api("DELETE",`/api/deals/${dealId}/offers/${oid}`);await load()}
+async function run(btn,key,fn){btn.disabled=true;const t=btn.textContent;btn.textContent="Working…";
+  try{const r=await fn();out[key]=r;if(r&&r.text!==undefined)out[key]=r}catch(e){toast(e.message)}finally{btn.disabled=false;btn.textContent=t;await load()}}
+
+/* ---------- Today: transfer window copilot ---------- */
+function today(){
+  const crit=D.alerts.filter(a=>a.level==="critical").length,open=D.deals.filter(d=>!["signed","lost"].includes(d.stage));
+  const pipe=open.reduce((s,d)=>s+Math.max(0,...d.analyses.map(a=>a.commission_eur)),0);
+  const b=out.brief;
+  return `<div class="grid">
+   <div class="stat"><div class="k">Players</div><div class="v">${D.players.length}</div></div>
+   <div class="stat"><div class="k">Open deals</div><div class="v">${open.length}</div></div>
+   <div class="stat"><div class="k">Commission in play</div><div class="v">${eur(pipe)}</div></div>
+   <div class="stat"><div class="k">Compliance critical</div><div class="v" style="color:${crit?"var(--bad)":"inherit"}">${crit}</div></div>
+   <div class="stat"><div class="k">New club signals</div><div class="v">${D.signals.length}</div></div></div>
+  <div class="cols"><div>
+   <div class="card"><div class="hd"><h2>Morning brief</h2><span class="spacer"></span><button class="btn primary" onclick="run(this,'brief',()=>api('POST','/api/ai/brief'))">${b?"Refresh":"Write today's brief"}</button></div>
+    <div class="bd">${b?`<pre class="out">${esc(b.text)}</pre><div class="small muted" style="margin-top:6px">${b.source==="rules"?"Rule-based summary. Add an API key for an AI-written brief.":"Written by "+esc(b.source)}</div>`:`<span class="muted">The copilot reads today's club signals, your players and compliance deadlines, and writes a short brief.</span>`}</div></div>
+   <div class="card"><div class="hd"><h2>Opportunities</h2><span class="muted small">club needs matched to your players</span></div>
+    <table><tr><th>Player</th><th>Club</th><th>Why now</th><th class="num">Score</th><th></th></tr>
+    ${D.matches.slice(0,12).map(m=>{const k="pitch:"+m.player_id+":"+m.club_id;const p=out[k];return `<tr><td><b>${esc(m.player)}</b><div class="small muted">${esc(m.position)}</div></td><td>${esc(m.club)}<div class="small muted">${esc(m.contact||"no contact yet")}</div></td>
+     <td class="small">${m.reasons.map(esc).join("<br>")}${p?`<pre class="out" style="margin-top:8px">${esc(p.text)}</pre>`:""}</td><td class="num">${m.score}</td>
+     <td><button class="btn" onclick="run(this,'${k}',()=>api('POST','/api/ai/pitch',{player_id:'${m.player_id}',club_id:'${m.club_id}'}))">Draft pitch</button></td></tr>`}).join("")||`<tr><td colspan="5" class="muted">No matches yet. Add club needs or signals.</td></tr>`}</table></div>
+  </div><div>
+   <div class="card"><div class="hd"><h2>Club signals</h2><span class="spacer"></span><button class="btn" onclick="edit('signals')">Add</button></div>
+    <div class="bd"><textarea id="news" placeholder="Paste news, a press release or your call notes. The copilot pulls out injuries, coaching changes, budgets and needs."></textarea>
+    <div style="margin-top:6px;display:flex;gap:8px"><button class="btn primary" ${D.ai_enabled?"":"disabled title='Set ANTHROPIC_API_KEY'"} onclick="run(this,'sig',()=>api('POST','/api/ai/signals',{text:$('#news').value}))">Extract signals</button>
+    ${out.sig?`<span class="small muted">${out.sig.added?.length||0} added</span>`:""}</div></div>
+    <table>${D.signals.slice(0,15).map(s=>`<tr><td class="small muted" style="white-space:nowrap">${esc(s.date)}</td><td><b>${esc(club(s.club_id))}</b> <span class="tag">${esc(s.kind)}</span>${s.position?`<span class="tag">${esc(s.position)}</span>`:""}<div class="small">${esc(s.summary)}</div></td>
+     <td><button class="btn link" onclick="del('signals','${s.id}')">×</button></td></tr>`).join("")}</table></div>
+  </div></div>`}
+
+/* ---------- Players ---------- */
+function spark(h){if(!h||h.length<2)return"";const v=h.map(x=>x.value_eur),mn=Math.min(...v),mx=Math.max(...v),w=90,ht=24;
+  const pts=v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(ht-2-(mx===mn?.5:(y-mn)/(mx-mn))*(ht-4)).toFixed(1)}`).join(" ");
+  const up=v[v.length-1]>=v[0];return `<svg class="spark" width="${w}" height="${ht}"><polyline fill="none" stroke="${up?"var(--accent)":"var(--bad)"}" stroke-width="1.6" points="${pts}"/></svg>`}
+function players(){const today=new Date();
+  return `<div class="card"><div class="hd"><h2>Players</h2><span class="spacer"></span><button class="btn primary" onclick="edit('players')">Add player</button></div>
+  <table><tr><th>Name</th><th>Pos</th><th>Club</th><th class="num">Age</th><th>Contract</th><th class="num">Value</th><th>Trend</th><th class="num">Wage</th><th>Mandate</th><th></th></tr>
+  ${D.players.map(p=>{const m=D.mandates.filter(x=>x.player_id===p.id).sort((a,b)=>b.end.localeCompare(a.end))[0];
+   const ml=m?(new Date(m.end)<today?`<span class="lvl critical">expired</span>`:(new Date(m.end)-today)/864e5<90?`<span class="lvl warn">ends ${esc(m.end)}</span>`:`<span class="small muted">to ${esc(m.end)}</span>`):`<span class="lvl warn">none</span>`;
+   const h=p.value_history||[];const ch=h.length>1?Math.round((h[h.length-1].value_eur/h[0].value_eur-1)*100):null;
+   return `<tr><td><b>${esc(p.name)}</b><div class="small muted">${esc(p.nationality)}</div></td><td>${esc(p.position)}</td><td>${esc(club(p.club_id))}</td><td class="num">${age(p.birth_date)}</td>
+   <td>${esc(p.contract_until)}</td><td class="num">${eur(p.market_value_eur)}</td><td>${spark(h)} ${ch!==null?`<span class="small" style="color:${ch>=0?"var(--accent)":"var(--bad)"}">${ch>=0?"+":""}${ch}%</span>`:""}</td>
+   <td class="num">${eur(p.annual_wage_eur)}</td><td>${ml}</td><td style="white-space:nowrap"><button class="btn link" onclick="edit('players','${p.id}')">Edit</button><button class="btn link" onclick="del('players','${p.id}')">Delete</button></td></tr>`}).join("")}</table></div>
+  <div class="card"><div class="hd"><h2>Representation agreements</h2><span class="spacer"></span><button class="btn" onclick="edit('mandates')">Add agreement</button></div>
+  <table><tr><th>Player</th><th>Start</th><th>End</th><th>Exclusive</th><th>Uploaded to FIFA</th><th></th></tr>
+  ${D.mandates.map(m=>`<tr><td>${esc(player(m.player_id).name)}</td><td>${esc(m.start)}</td><td>${esc(m.end)}</td><td>${m.exclusive?"Yes":"No"}</td><td>${esc(m.lodged_at)||'<span class="lvl warn">not yet</span>'}</td>
+   <td><button class="btn link" onclick="edit('mandates','${m.id}')">Edit</button><button class="btn link" onclick="del('mandates','${m.id}')">Delete</button></td></tr>`).join("")}</table></div>`}
+
+/* ---------- Clubs & contacts ---------- */
+function clubs(){
+  return `<div class="cols"><div class="card"><div class="hd"><h2>Clubs</h2><span class="spacer"></span><button class="btn primary" onclick="edit('clubs')">Add club</button></div>
+  <table><tr><th>Club</th><th>League</th><th>Budget</th><th>Needs</th><th></th></tr>${D.clubs.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.country)}</div></td><td>${esc(c.league)}</td><td>${esc(c.budget_tier)}</td>
+  <td>${(c.needs||[]).map(n=>`<span class="tag">${esc(n)}</span>`).join("")}</td><td style="white-space:nowrap"><button class="btn link" onclick="edit('clubs','${c.id}')">Edit</button><button class="btn link" onclick="del('clubs','${c.id}')">Delete</button></td></tr>`).join("")}</table></div>
+  <div class="card"><div class="hd"><h2>Contacts</h2><span class="spacer"></span><button class="btn primary" onclick="edit('contacts')">Add contact</button></div>
+  <table><tr><th>Name</th><th>Club</th><th>Warmth</th><th>Last contact</th><th></th></tr>${D.contacts.slice().sort((a,b)=>b.warmth-a.warmth).map(c=>`<tr><td><b>${esc(c.name)}</b><div class="small muted">${esc(c.role)}${c.email?" · "+esc(c.email):""}</div></td>
+  <td>${esc(club(c.club_id))}</td><td>${"●".repeat(Math.max(0,Math.min(5,c.warmth)))}<span class="muted">${"●".repeat(5-Math.max(0,Math.min(5,c.warmth)))}</span></td><td class="small">${esc(c.last_contact)}</td>
+  <td style="white-space:nowrap"><button class="btn link" onclick="edit('contacts','${c.id}')">Edit</button><button class="btn link" onclick="del('contacts','${c.id}')">Delete</button></td></tr>`).join("")}</table></div></div>`}
+
+/* ---------- Deal room ---------- */
+function deals(){
+  const rows=[["Transfer fee",o=>eur(o.transfer_fee_eur),"fee"],["Wage / year",o=>eur(o.annual_wage_eur)],["Years",o=>o.years],["Signing bonus",o=>eur(o.signing_bonus_eur)],
+   ["Loyalty bonus",o=>eur(o.loyalty_bonus_eur)],["Performance bonus / season",o=>eur(o.performance_bonus_eur)],["Release clause",o=>eur(o.release_clause_eur)],["Sell-on",o=>o.sell_on_pct?o.sell_on_pct+"%":"–"],
+   ["Guaranteed package",(o,a)=>eur(a.guaranteed_eur),"guaranteed"],["Max package",(o,a)=>eur(a.max_eur),"max"],["You represent",o=>esc(o.representing.replace("_"," "))],
+   ["Your fee",(o,a)=>`${o.agent_fee_pct}% = <b>${eur(a.commission_eur)}</b><div class="small muted">FFAR cap ${a.cap_pct}% = ${eur(a.cap_commission_eur)}</div>`,"commission"],
+   ["Clauses",o=>(o.clauses||[]).map(esc).join("<br>")||"–"]];
+  return `<div style="display:flex;margin-bottom:12px"><span class="spacer"></span><button class="btn primary" onclick="edit('deals')">New deal</button></div>`+
+  D.deals.map(d=>{const p=player(d.player_id);return `<div class="card"><div class="hd"><h2>${esc(p.name)} <span class="muted small">${esc(d.type)}</span></h2>
+   <div class="stage">${STAGES.map(s=>`<span class="${s===d.stage?"on":""}">${s}</span>`).join("")}</div><span class="spacer"></span>
+   <button class="btn" onclick="editOffer('${d.id}')">Add offer</button><button class="btn link" onclick="edit('deals','${d.id}')">Edit</button><button class="btn link" onclick="del('deals','${d.id}')">Delete</button></div>
+   ${d.offers.length?`<div style="overflow-x:auto"><table><tr><th></th>${d.offers.map(o=>`<th>${esc(club(o.club_id))}<div class="small" style="text-transform:none">${esc(o.received_at)} <button class="btn link" onclick="editOffer('${d.id}','${o.id}')">edit</button><button class="btn link" onclick="delOffer('${d.id}','${o.id}')">×</button></div></th>`).join("")}</tr>
+   ${rows.map(([l,fn,best])=>`<tr><td class="muted small" style="white-space:nowrap">${l}</td>${d.offers.map((o,i)=>{const a=d.analyses[i];return `<td>${fn(o,a)}${best&&(a.best||[]).includes(best)?' <span class="tag best">best</span>':""}</td>`}).join("")}</tr>`).join("")}
+   <tr><td class="muted small">Red flags</td>${d.offers.map((o,i)=>`<td class="small">${d.analyses[i].flags.map(f=>`<div style="margin-bottom:4px"><span class="lvl ${f.level}">${f.level}</span> ${esc(f.text)}</div>`).join("")||'<span class="muted">none found</span>'}</td>`).join("")}</tr>
+   <tr><td class="muted small">AI review</td>${d.offers.map(o=>`<td class="small" style="min-width:260px">${o.ai_review?`<pre class="out">${esc(o.ai_review)}</pre>`:""}
+     <button class="btn" style="margin-top:6px" ${D.ai_enabled?"":"disabled title='Set ANTHROPIC_API_KEY'"} onclick="run(this,'rv',()=>api('POST','/api/ai/review',{deal_id:'${d.id}',offer_id:'${o.id}'}))">${o.ai_review?"Re-run review":"Review with AI"}</button></td>`).join("")}</tr>
+   </table></div>`:`<div class="bd muted">No offers yet.</div>`}</div>`}).join("")}
+
+/* ---------- Compliance ---------- */
+function compliance(){
+  return `<div class="card"><div class="hd"><h2>Compliance autopilot</h2><span class="muted small">FIFA Football Agent Regulations checks. Fee caps are ${D.caps.Enforced?"enforced":"advisory (FIFA suspended them pending litigation)"}.</span></div>
+  <table><tr><th>Level</th><th>About</th><th>What to do</th><th>Due</th></tr>${D.alerts.map(a=>`<tr><td><span class="lvl ${a.level}">${a.level}</span></td><td><b>${esc(a.subject)}</b><div class="small muted">${esc(a.rule)}</div></td>
+  <td>${esc(a.text)}</td><td class="small" style="white-space:nowrap">${esc(a.due)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">All clear.</td></tr>`}</table></div>
+  <p class="small muted">These checks are a starting point written from the published FFAR text and are not legal advice. National associations (for example the FA) add their own rules.</p>`}
+
+/* ---------- Settings ---------- */
+function settings(){const p=D.profile;
+  return `<div class="card"><div class="hd"><h2>Your agent profile</h2><span class="spacer"></span><button class="btn primary" onclick="editProfile()">Edit</button></div>
+  <table>${[["Name",p.name],["Agency",p.agency],["FIFA licence number",p.licence_number],["Licence expiry",p.licence_expiry],["CPD hours",`${p.cpd_hours} of ${p.cpd_required}`],["CPD deadline",p.cpd_deadline]].map(([k,v])=>`<tr><td class="muted">${k}</td><td>${esc(v)}</td></tr>`).join("")}</table></div>
+  <div class="card"><div class="hd"><h2>AI</h2></div><div class="bd">${D.ai_enabled?`Using <b>${esc(D.ai_model)}</b>. Change it with the AGENTDESK_MODEL environment variable.`:"AI is off. Set ANTHROPIC_API_KEY on the app (launchit apps env) to turn on pitches, the morning brief, offer reviews and news extraction."}</div></div>`}
+function editProfile(){form("Your agent profile",[{k:"name",label:"Name"},{k:"agency",label:"Agency"},{k:"licence_number",label:"FIFA licence number"},{k:"licence_expiry",label:"Licence expiry",type:"date"},
+  {k:"cpd_hours",label:"CPD hours done",type:"number"},{k:"cpd_required",label:"CPD hours required",type:"number"},{k:"cpd_deadline",label:"CPD deadline",type:"date"}],{...D.profile},o=>api("PUT","/api/profile",o))}
+
+/* ---------- Roadmap ---------- */
+function roadmap(){return [["Player market value tracker","Started: every player keeps a value history with a trend line on the Players tab. Next: automatic value feeds and alerts when value or form moves."],
+ ["Relationship graph","Who you know at each club, how warm the contact is, and who can introduce you. Contacts and warmth are already captured."],
+ ["Player portal","Players see their contracts, schedules, sponsor deals and wellbeing check-ins on their phone."],
+ ["Instant highlight dossiers","One click builds a branded PDF with stats, clips and a pitch tailored to a club."]]
+ .map(([t,d])=>`<div class="soon"><b>${t}</b><span class="muted">${d}</span></div>`).join("")}
+
+load().catch(e=>{$("#main").innerHTML=`<div class="card"><div class="bd">Could not load: ${esc(e.message)}</div></div>`});
+window.onhashchange=()=>{const t=location.hash.slice(1);if(t&&t!==tab){tab=t;render()}};
+</script>
+</body>
+</html>
